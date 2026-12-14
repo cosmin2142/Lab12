@@ -23,7 +23,13 @@ class Model:
                 insieme_magazzini.add(rotta.id_magazzino1)
                 insieme_magazzini.add(rotta.id_magazzino2)
                 self.G.add_nodes_from(insieme_magazzini)
-                self.G.add_edge(rotta.id_magazzino1, rotta.id_magazzino2, weight=rotta.fattore_strada*rotta.distanza)
+                if rotta.tipo_strada == "autostrada":
+                    fattore_strada= 1
+                elif rotta.tipo_strada == "statale":
+                    fattore_strada= 1.5
+                else:
+                    fattore_strada= 2
+                self.G.add_edge(rotta.id_magazzino1, rotta.id_magazzino2, weight=fattore_strada*float(rotta.distanza))
 
 
 
@@ -33,7 +39,12 @@ class Model:
         :return: il peso minimo degli archi nel grafo
         :return: il peso massimo degli archi nel grafo
         """
-        # TODO
+        weights = [data['weight'] for _, _, data in self.G.edges(data=True)]
+        if not weights:
+            return None, None
+        return min(weights), max(weights)
+
+
 
     def count_edges_by_threshold(self, soglia):
         """
@@ -42,7 +53,17 @@ class Model:
         :return minori: archi con peso < soglia
         :return maggiori: archi con peso > soglia
         """
-        # TODO
+        minori = 0
+        maggiori = 0
+        for _, _, dati in self.G.edges(data=True):
+            peso = dati.get("weight")
+            if peso is None:
+                continue
+            if peso < soglia:
+                minori += 1
+            elif peso > soglia:
+                maggiori += 1
+        return minori, maggiori
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
