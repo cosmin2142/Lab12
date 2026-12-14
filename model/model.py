@@ -56,9 +56,7 @@ class Model:
         minori = 0
         maggiori = 0
         for _, _, dati in self.G.edges(data=True):
-            peso = dati.get("weight")
-            if peso is None:
-                continue
+            peso = dati["weight"]
             if peso < soglia:
                 minori += 1
             elif peso > soglia:
